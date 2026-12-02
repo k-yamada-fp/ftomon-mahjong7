@@ -1,0 +1,1 @@
+# ftomon-mahjong7
