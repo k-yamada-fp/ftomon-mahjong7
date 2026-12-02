@@ -32,3 +32,10 @@ function ranking(d,r){const a=d.players.map(p=>{const values=ROUNDS.slice(0,r).m
 function tableCard(d,r,t,action=''){const m=match(d,r,t),s=score(d,r,t);return `<article class="table-card"><div class="table-card-head"><h3>${tableName(t)}</h3><span class="table-score-state ${s?'status-ok':''}">${s?'入力済み':'未入力'}</span></div>${m.map(x=>`<div class="seat-row"><span class="seat-mark">${LABEL[x.seat]}</span><span class="player-name">${esc(player(d,x.player_code))}</span>${scoreHtml(s?Number(s[COL[x.seat]]):null)}</div>`).join('')}${action}</article>`;}
 function nowText(){return new Date().toLocaleTimeString('ja-JP',{hour12:false})}
 function drawMatches(draw){const order=draw.seat_mode==='north-first'?[3,2,1,0]:[0,1,2,3];return TABLES.map(t=>order.map((n,i)=>({seat:SEATS[i],code:draw.ranked_players[(t-1)*4+n],rank:(t-1)*4+n+1})));}
+
+// 年代は第1回戦の固定卓を所属グループとする。氏名変更後も参加者IDで集計。
+const AGE_LABELS=['70・80代','60代','50代','40代','20・30代'];
+function ageRanking(d,r){
+ const groups=TABLES.map(t=>{const codes=match(d,1,t).map(m=>m.player_code);const total=codes.reduce((a,c)=>a+ROUNDS.slice(0,r).reduce((sum,x)=>{const v=playerScore(d,c,x);return sum+(v===null?0:tenths(v))},0),0)/10;return {t,label:AGE_LABELS[t-1],codes,total};}).sort((a,b)=>b.total-a.total||a.t-b.t);
+ let rank=0;return groups.map((g,i)=>({...g,rank:rank=i&&g.total===groups[i-1].total?rank:i+1}));
+}
